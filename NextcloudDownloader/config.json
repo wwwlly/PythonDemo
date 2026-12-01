@@ -1,0 +1,10 @@
+{
+  "download_dir": "D:\\Downloads\\NextcloudDownloads",
+  "headless": false,
+  "timeout": 60000,
+  "download_timeout": 7200000,
+  "retry_count": 0,
+  "fdm": {
+    "executable": "D:\\ProgramFiles\\Softdeluxe\\Free Download Manager\\fdm.exe"
+  }
+}

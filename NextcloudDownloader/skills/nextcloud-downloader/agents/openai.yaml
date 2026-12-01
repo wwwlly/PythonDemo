@@ -1,0 +1,4 @@
+interface:
+  display_name: "Nextcloud 下载助手"
+  short_description: "调用本机脚本完成 Nextcloud 分享认证、FDM 下载与结果校验"
+  default_prompt: "使用 $nextcloud-downloader 下载我提供的 Nextcloud 分享，或处理包含下载链接和取件码的版本通知。"

@@ -1,0 +1,12 @@
+.venv/
+.browsers/
+__pycache__/
+*.py[cod]
+config.local.json
+.probe.py
+downloads/
+logs/
+screenshots/
+tasks/
+tools/fdm-qml-reference/
+tools/fdm_probe.qml
