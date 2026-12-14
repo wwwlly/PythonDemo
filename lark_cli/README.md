@@ -17,7 +17,7 @@ lark-cli auth login
 ## 使用（CMD / PowerShell）
 
 ```cmd
-cd D:\workspace_git\PythonDemo\feishu
+cd D:\workspace_git\PythonDemo\lark_cli
 python lark_send_msg.py --list
 python lark_send_msg.py --chat "oc_目标会话ID" --text "你好"
 python lark_send_msg.py --chat "目标群名称" --text "你好"
@@ -57,11 +57,11 @@ Windows npm 包装器仍映射到同一安装目录中包内的原生 lark-cli.e
 ## Python 调用
 
 ```python
-from feishu.lark_send_msg import find_cli, send, send_card
-from feishu.lark_card_utils import read_card
+from lark_cli.lark_send_msg import find_cli, send, send_card
+from lark_cli.lark_card_utils import read_card
 
 cli = find_cli()
-result = send_card(cli, "oc_目标会话ID", read_card("feishu/card.example.json"), dry_run=True)
+result = send_card(cli, "oc_目标会话ID", read_card("lark_cli/card.example.json"), dry_run=True)
 ```
 
 首个参数为 CLI 原生程序路径，不再是 SDK Client；create_client/request_options 已移除。
@@ -87,7 +87,7 @@ result = send_card(cli, "oc_目标会话ID", read_card("feishu/card.example.json
 从 PythonDemo 根目录执行：
 
 ```cmd
-python -m unittest discover -s feishu/tests -v
+python -m unittest discover -s lark_cli/tests -v
 ```
 
 测试模拟 CLI 调用，覆盖身份、文本/卡片、幂等、授权失败、分页、空列表、结果未确认及本地预检，不实际发送消息。

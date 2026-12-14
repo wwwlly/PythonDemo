@@ -4,8 +4,8 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from feishu import lark_send_msg as sender
-from feishu.lark_card_utils import read_card, validate_card
+from lark_cli import lark_send_msg as sender
+from lark_cli.lark_card_utils import read_card, validate_card
 
 
 CARD = {"schema":"2.0", "body":{"elements":[{"tag":"markdown", "content":"引号 \" 和中文、100%"}]}}
