@@ -1,0 +1,26 @@
+{
+  "schema": "2.0",
+  "config": {
+    "update_multi": true,
+    "summary": { "content": "飞书卡片发送示例" }
+  },
+  "header": {
+    "template": "green",
+    "title": { "tag": "plain_text", "content": "消息卡片示例" }
+  },
+  "body": {
+    "elements": [
+      { "tag": "markdown", "content": "**状态**：卡片模板已就绪\n这是普通文本、列表和按钮的展示示例。" },
+      { "tag": "hr" },
+      { "tag": "markdown", "content": "- 可以修改标题和正文\n- 只有实际执行发送命令才会发送消息" },
+      {
+        "tag": "button",
+        "text": { "tag": "plain_text", "content": "打开飞书开放平台" },
+        "type": "default",
+        "behaviors": [
+          { "type": "open_url", "default_url": "https://open.feishu.cn/" }
+        ]
+      }
+    ]
+  }
+}
