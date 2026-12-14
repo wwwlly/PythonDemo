@@ -69,7 +69,10 @@ async def run_task(root: Path, config: dict, task_id: str, action: str,
                 quit_fdm = True
                 return status
             if time.monotonic() - last_log >= 5:
-                logger.info("FDM ID %s：已下载 %s / %s 字节", fdm_id, status["bytes_downloaded"], status["size"])
+                progress = status["progress_percent"]
+                logger.info("FDM ID %s：已下载 %s / %s 字节；progress_percent=%s",
+                            fdm_id, status["bytes_downloaded"], status["size"],
+                            "null" if progress is None else f"{progress:.1f}")
                 last_log = time.monotonic()
             await asyncio.sleep(1)
         update_task(root, task_id, state="monitor_timeout")

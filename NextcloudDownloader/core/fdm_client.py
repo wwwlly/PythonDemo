@@ -1,6 +1,7 @@
 """本机 FDM 原生通信能力检查；不猜测 CLI 参数或任务状态接口。"""
 import asyncio
 import json
+import math
 import struct
 import subprocess
 import time
@@ -188,10 +189,25 @@ class FDMClient:
         process.stdin.write(struct.pack("<I", len(body)) + body)
         await process.stdin.drain()
 
+    @staticmethod
+    def calculate_progress_percent(bytes_downloaded, total_bytes) -> float | None:
+        """返回一位小数的传输百分比；大小未知或数据无效时返回 None。"""
+        values = (bytes_downloaded, total_bytes)
+        if any(type(value) not in (int, float) for value in values):
+            return None
+        if any(not math.isfinite(value) for value in values):
+            return None
+        if total_bytes <= 0 or not 0 <= bytes_downloaded <= total_bytes:
+            return None
+        return round(bytes_downloaded / total_bytes * 100, 1)
+
     async def status(self, task_id: str) -> dict:
         if not self.bridge or not str(task_id).isdigit():
             raise FDMIntegrationError("任务 ID 无效或 FDM 适配器未加载")
-        return await asyncio.to_thread(self.bridge.command, "status", {"fdm_id":str(task_id)})
+        status = await asyncio.to_thread(self.bridge.command, "status", {"fdm_id":str(task_id)})
+        status["progress_percent"] = self.calculate_progress_percent(
+            status.get("bytes_downloaded"), status.get("size"))
+        return status
 
     async def start(self, task_id: str):
         if not self.bridge:

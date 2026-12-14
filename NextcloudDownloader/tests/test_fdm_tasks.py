@@ -30,7 +30,7 @@ class LifecycleTests(unittest.IsolatedAsyncioTestCase):
         self.client.submit.return_value = "42"
         self.status = {"fdm_id":"42","has_error":False,"missing_files":False,
                        "finished":True,"building":False,"merging":False,"checking":False,
-                       "filename":"f.bin","size":3,"bytes_downloaded":3,"running":False}
+                       "filename":"f.bin","size":3,"bytes_downloaded":3,"running":False,"progress_percent":100.0}
         self.client.status.return_value = self.status
 
     async def asyncTearDown(self):
@@ -68,3 +68,19 @@ class LifecycleTests(unittest.IsolatedAsyncioTestCase):
             await run_task(self.root, self.config, self.task_id, "submit", self.logger)
         self.assertEqual(load_task(self.root,self.task_id)["state"], "monitor_timeout")
         self.client.submit.assert_awaited_once()
+
+    async def test_progress_log_exposes_percent_before_completion(self):
+        (self.output / "f.bin").write_bytes(b"abc")
+        downloading = dict(self.status, finished=False, bytes_downloaded=1, progress_percent=33.3)
+        self.client.status.side_effect = [downloading, self.status]
+        with self.assertLogs(self.logger, level="INFO") as logs, patch("core.fdm_tasks.asyncio.sleep",new_callable=AsyncMock):
+            await run_task(self.root,self.config,self.task_id,"submit",self.logger)
+        self.assertTrue(any("progress_percent=33.3" in line for line in logs.output))
+
+    async def test_unknown_progress_log_uses_null(self):
+        (self.output / "f.bin").write_bytes(b"abc")
+        downloading = dict(self.status, finished=False, bytes_downloaded=1, size=-1, progress_percent=None)
+        self.client.status.side_effect = [downloading, self.status]
+        with self.assertLogs(self.logger, level="INFO") as logs, patch("core.fdm_tasks.asyncio.sleep",new_callable=AsyncMock):
+            await run_task(self.root,self.config,self.task_id,"submit",self.logger)
+        self.assertTrue(any("progress_percent=null" in line for line in logs.output))

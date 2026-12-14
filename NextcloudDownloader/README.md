@@ -196,3 +196,15 @@ config.json 中设置 FDM 安装路径，默认下载目录为 `D:\Downloads\Nex
 - 页面错误查看 screenshots 的 PNG/DOM；业务日志在 logs/download.log。
 - .venv、.browsers、tasks、downloads、logs、screenshots 已忽略，不提交认证材料到 Git。
 
+
+### 下载进度百分比
+
+`core/fdm_client.py` 的 `FDMClient.calculate_progress_percent(bytes_downloaded, total_bytes)` 返回保留一位小数的传输百分比；总大小未知或数据无效时返回 `None`。`FDMClient.status(fdm_id)` 在状态字典中返回 `progress_percent` 字段，`--task-status` 的 JSON 中对应数值或 `null`。
+
+下载和恢复命令约每 5 秒输出一次：
+
+```text
+FDM ID 42：已下载 1 / 4 字节；progress_percent=25.0
+```
+
+Agent 从当前命令会话直接读取 `progress_percent`，不再计算百分比；不可计算时为 `progress_percent=null`。百分比只表示传输进度，100% 不代表后处理和校验已通过。

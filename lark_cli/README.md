@@ -17,7 +17,7 @@ lark-cli auth login
 ## 使用（CMD / PowerShell）
 
 ```cmd
-cd D:\workspace_git\PythonDemo\lark_cli
+cd lark_cli
 python lark_send_msg.py --list
 python lark_send_msg.py --chat "oc_目标会话ID" --text "你好"
 python lark_send_msg.py --chat "目标群名称" --text "你好"
@@ -41,6 +41,88 @@ python lark_send_msg.py --chat "oc_目标会话ID" --text "机器人消息" --as
 ```
 
 --as user 为默认值。--text 和 --card 互斥；发送时必须指定其中一个；不再提供默认文本文件。卡片 JSON 修改 card.example.json，支持 UTF-8 BOM，只做基础结构校验；不负责上传图片、事件回调或导出文件。
+
+## 使用示例
+
+以下命令在 `lark_cli` 目录中执行。将 `oc_目标会话ID` 替换为实际 ID；除 `--list`、`--help` 和 `--dry-run` 外，发送命令会真实发送消息。
+
+### 查看帮助和本人加入的群
+
+```cmd
+python lark_send_msg.py --help
+python lark_send_msg.py --list
+```
+
+`--list` 输出群名及 chat_id。已知单聊会话 ID 时可直接发送，但此命令不列出单聊。
+
+### 以本人身份发送文本
+
+```cmd
+python lark_send_msg.py --chat "oc_目标会话ID" --text "你好，这是一条测试消息"
+python lark_send_msg.py --chat "项目通知群" --text "今天 18:00 开会"
+```
+
+也可以显式加 `--as user`，效果与默认身份相同。群名需要唯一匹配；优先使用准确会话 ID。
+
+### 以机器人身份发送文本或卡片
+
+```cmd
+python lark_send_msg.py --chat "oc_目标会话ID" --text "构建完成" --as bot
+python lark_send_msg.py --chat "oc_目标会话ID" --card card.example.json --as bot
+```
+
+使用 `--as bot` 向群发送消息的要求：
+
+- CLI 已配置对应应用的机器人身份。
+- 应用已获得发送消息权限。
+- 对应应用机器人已加入目标群。
+
+### 本地预检和发送自定义卡片
+
+将自己的卡片本体 JSON 保存为 `my-card.json`，再执行：
+
+```cmd
+python lark_send_msg.py --chat "oc_目标会话ID" --card my-card.json --dry-run
+python lark_send_msg.py --chat "oc_目标会话ID" --card my-card.json
+```
+
+第一条仅预览，第二条实际发送。`card.example.json` 只是结构示例，不是固定消息来源。JSON 文件相对路径以终端当前目录为准，例如：
+
+```cmd
+python lark_send_msg.py --chat "oc_目标会话ID" --card "cards/my-card.json"
+```
+
+### 动态生成卡片并调用发送方法
+
+在 `PythonDemo` 根目录运行自己的 Python 程序时，可直接传入动态构造的字典，无需 JSON 文件：
+
+```python
+from lark_cli.lark_send_msg import find_cli, send_card
+
+
+def notify(chat_id: str, title: str, message: str, dry_run: bool = True) -> int:
+    card = {
+        "schema": "2.0",
+        "header": {"title": {"tag": "plain_text", "content": title}},
+        "body": {"elements": [{"tag": "markdown", "content": message}]},
+    }
+    cli = "" if dry_run else find_cli()
+    return send_card(cli, chat_id, card, dry_run=dry_run)
+
+
+# 默认仅本地预检；显式传 dry_run=False 才实际发送。
+notify("oc_目标会话ID", "下载成功", "文件已下载完成")
+```
+
+### 需要重复发送相同内容时
+
+默认使用幂等键减少重复发送。如果确实要再次发送相同内容，可显式关闭：
+
+```cmd
+python lark_send_msg.py --chat "oc_目标会话ID" --text "重复测试消息" --no-idem
+```
+
+发送成功输出 `发送成功 message_id=...`，运行日志写入脚本同目录 `send_msg.log`。结果未确认时先核查会话，不要直接用 `--no-idem` 重试。
 
 ## CLI 定位及结果
 
@@ -80,7 +162,7 @@ result = send_card(cli, "oc_目标会话ID", read_card("lark_cli/card.example.js
 | __init__.py | 包标记 |
 | .gitignore | 忽略虚拟环境、缓存、日志 |
 
-已有 .venv 可以继续使用，但不是必需；其中旧 SDK 包不再被调用。批处理使用 D:\Python\Python314\python.exe，任务运行账号须能访问 CLI 和它的用户授权。
+已有 .venv 可以继续使用，但不是必需；其中旧 SDK 包不再被调用。批处理中的 Python 路径需按运行环境配置，任务运行账号须能访问 CLI 和它的用户授权。
 
 ## 测试
 
